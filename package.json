@@ -1,0 +1,21 @@
+{
+  "name": "bookshelf-design",
+  "version": "1.0.0",
+  "description": "Planner for a petiribí and black iron bookshelf: 3D view, front view and a dimensioned plan.",
+  "private": true,
+  "license": "MIT",
+  "author": "Nicolás Venturo",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nventuro/bookshelf-design.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "tests/run.sh"
+  },
+  "devDependencies": {
+    "playwright": "1.64.1"
+  }
+}
