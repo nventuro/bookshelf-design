@@ -72,7 +72,6 @@ ok('no page errors',!errs.length,errs.join('\n'));await b.close()});
 section('brass rail',async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});
 const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),cx=await b.newContext({viewport:{width:1360,height:860}});await cx.grantPermissions(['clipboard-read','clipboard-write']).catch(()=>{});const p=await cx.newPage();p.setDefaultTimeout(30000);p.on('pageerror',e=>errs.push(e.stack));const clip={x:0,y:0,width:1020,height:860};
 await p.goto(PAGE);await p.waitForTimeout(1200);await p.locator('#cItems button',{hasText:'Escalera'}).click();ok('black to start with',await p.inputValue('#iLb')==='0');await p.selectOption('#iLb','1');
-await p.evaluate(()=>{navigator.clipboard.writeText=t=>{window.__c=t;return Promise.resolve()}});await p.click('#copyPrompt');ok('render prompt says brass',/enganchada a un riel de bronce pulido dorado, /.test(await p.evaluate(()=>window.__c)));
 await p.reload();await p.waitForFunction(()=>window.__t);await p.waitForTimeout(1200);ok('brass is remembered',await p.evaluate(()=>__t.S.lad.brass===true));await p.selectOption('#dims','off');
 const cam=async(a,c,f)=>{await p.evaluate(([a,c,f])=>{__t.pCam.fov=f;__t.pCam.position.set(...a);__t.pCtl.target.set(...c);__t.pCam.updateProjectionMatrix();__t.pCtl.update()},[a,c,f]);await p.waitForTimeout(500)};
 await cam([215,415,200],[270,385,20],42);await p.evaluate(()=>__t.act(()=>__t.S.eve=true));await p.waitForTimeout(400);

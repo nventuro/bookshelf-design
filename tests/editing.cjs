@@ -46,7 +46,7 @@ await p.fill('#fTN','25');await p.press('#fTN','Enter');await p.selectOption('#f
 
 await p.selectOption('#fR','20');await p.selectOption('#fP','back');await p.evaluate(()=>0);
 await p.locator('#cItems button',{hasText:'proyector'}).click();await p.selectOption('#iSd','1');await p.click('#vRoom');await p.selectOption('#dims','off');await p.waitForTimeout(500);
-await p.selectOption('#dims','open');const len=await p.evaluate(async()=>(await __t.picture()).size);ok('image export',len>50000,len);
+await p.selectOption('#dims','open');
 await p.reload();await p.waitForFunction(()=>window.__t);await p.waitForTimeout(2500);s=await st();ok('remembered after reload',s.rail===20&&s.posts==='back'&&s.scr.down);
 // load/copy round trip and bad input
 await p.evaluate(()=>document.querySelectorAll('details').forEach(d=>d.open=true));

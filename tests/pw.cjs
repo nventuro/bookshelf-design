@@ -1,7 +1,7 @@
 // Playwright's Chromium for the tests, plus PAGE: index.html with a window.__t handle added, because the planner keeps
 // its state and helpers inside its script's block, out of reach from the page's global scope.
 const fs=require('fs'),os=require('os'),path=require('path'),{chromium}=require('playwright');
-const names='S checks cells picture fit look at wineAt wineBox irons insideY rail lean ladZ doorOf spans act select clean packOnce pCam pCtl oCam frameZ kindsOf plan pv ends under aim led crosspieces tally packed'.split(' ');
+const names='S checks cells fit look at wineAt wineBox irons insideY rail lean ladZ doorOf spans act select clean packOnce pCam pCtl oCam frameZ kindsOf plan pv ends under aim led crosspieces tally packed'.split(' ');
 const src=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'),end='window.claude?.hot?.snapshot?.(()=>({S}));';
 if(src.split(end).length!==2)throw new Error('index.html: expected exactly one "'+end+'" to put the test handle before');
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'bookshelf-tests-')),PAGE='file://'+path.join(dir,'page.html');
