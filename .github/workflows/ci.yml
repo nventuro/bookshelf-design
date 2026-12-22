@@ -38,8 +38,8 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v7
-      # The site is the page alone; the tests and package files stay out of it.
-      - run: mkdir _site && cp index.html _site/
+      # The site is the page and its designs; the tests and package files stay out of it.
+      - run: mkdir _site && cp -r index.html designs _site/
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

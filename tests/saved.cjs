@@ -1,4 +1,4 @@
-const fs=require('fs'),{chromium,section,fixture,PAGE}=require('./pw.cjs');
+const fs=require('fs'),{chromium,section,fixture,PAGE,serve}=require('./pw.cjs');
 
 section('older saved designs and the chest',async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});
 const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.on('pageerror',e=>errs.push(e.stack));
@@ -48,3 +48,17 @@ const pick=async(n,f)=>{const[fc]=await Promise.all([p.waitForEvent('filechooser
 let lost=0;const done=()=>p.waitForFunction(()=>['pandemic','root'].every(i=>__t.S.games.find(g=>g.id===i).pic==='local'),null,{timeout:4000}).then(()=>0,()=>1);
 for(let k=0;k<6;k++){await p.evaluate(()=>{localStorage.removeItem('petiribi-shelf-pics');__t.act(()=>__t.S.games.forEach(g=>delete g.pic))});await pick('pandemic',__dirname+'/fixtures/cover.png');await pick('root',__dirname+'/fixtures/spine.png');lost+=await done()}
 ok('two pictures added back to back both stay',!lost,lost+' of 6 lost one');ok('no page errors',!errs.length,errs.join('\n'));await b.close()});
+
+section('designs in the repo',async()=>{const base=await serve(),room=JSON.parse(fs.readFileSync(__dirname+'/../designs/living-room.json','utf8'));
+const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});
+const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(15000);p.on('pageerror',e=>errs.push(e.stack));
+const st=()=>p.evaluate(o=>({room:JSON.stringify(__t.S)===JSON.stringify(__t.clean(o)),H:__t.S.H,undo:!document.getElementById('undo').disabled,q:location.search,msg:document.getElementById('msg').textContent}),room);
+await p.goto(base+'/page.html');await p.waitForFunction(o=>window.__t&&JSON.stringify(__t.S)===JSON.stringify(__t.clean(o)),room);let r=await st();
+ok('first visit opens living-room, with nothing to undo',r.room&&!r.undo,JSON.stringify(r));
+await p.evaluate(()=>__t.act(()=>__t.S.H=400));await p.reload();await p.waitForTimeout(2500);r=await st();ok('a changed design stays on the next visit',r.H===400,JSON.stringify(r));
+await p.goto(base+'/page.html?d=living-room');await p.waitForFunction(()=>document.getElementById('msg').textContent);r=await st();
+ok('?d= opens it over your own, and the address drops it',r.room&&r.undo&&r.q===''&&/Deshacer/.test(r.msg),JSON.stringify(r));
+await p.click('#undo');ok('undo brings yours back',(await st()).H===400);
+await p.goto(base+'/page.html?d=nope');await p.waitForFunction(()=>document.getElementById('msg').textContent);r=await st();
+ok('a missing design says so and changes nothing',r.H===400&&r.q===''&&/No encontré el diseño "nope"/.test(r.msg),JSON.stringify(r));
+ok('no page errors',!errs.length,errs.join('\n'));await b.close()});

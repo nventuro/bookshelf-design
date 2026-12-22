@@ -670,7 +670,15 @@ addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)
 
 /* ---------- start ---------- */
 function start(data){let o=data?.S;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
-  S=o?{...clean(o)}:copy(DEF);inspector();redraw();hist=[JSON.stringify(S)];hi=0;sync();setView('room');size();new ResizeObserver(size).observe(stage);$('wait').remove();loop()}
+  S=o?{...clean(o)}:copy(DEF);inspector();redraw();hist=[JSON.stringify(S)];hi=0;sync();setView('room');size();new ResizeObserver(size).observe(stage);$('wait').remove();loop();
+  const asked=new URLSearchParams(location.search).get('d');if(asked||!o)openDesign(asked||'living-room',!!asked,!!o)}
+// Designs kept next to the page, in designs/: ?d=name opens one, and a first visit opens living-room. A design opened on
+// top of one's own can be undone; on a first visit it simply becomes the starting point, and is saved once it changes.
+async function openDesign(name,asked,own){let o;try{const r=await fetch('designs/'+encodeURIComponent(name)+'.json');if(r.ok)o=await r.json()}catch{}
+  if(asked){const q=new URLSearchParams(location.search);q.delete('d');const r=q.toString();history.replaceState(null,'',location.pathname+(r?'?'+r:'')+location.hash)} // so reloading keeps what changed since
+  if(!o||!Array.isArray(o.sh)){if(asked)say(`No encontré el diseño "${name}".`);return}
+  sel=null;if(own){act(()=>S=clean(o));say(`Abriste el diseño "${name}". Con Deshacer recuperás el tuyo.`)}else{change(()=>S=clean(o));hist=[JSON.stringify(S)];hi=0;sync()}
+  inspector();fit()}
 window.claude?.hot?.snapshot?.(()=>({S}));
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
 }

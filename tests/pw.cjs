@@ -17,4 +17,10 @@ setImmediate(async()=>{const only=process.argv[2];
     try{await fn()}catch(e){console.log('FAIL',name,'stopped:',String(e.message||e).split('\n')[0]);process.exitCode=1}
     for(const b of open.splice(0))await b.close().catch(()=>{})}});
 const fixture=n=>JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures',n),'utf8'));
-module.exports={chromium,section,fixture,PAGE};
+// Serves the page over HTTP, as the site does, for tests that need it to fetch the designs next to it.
+let base;
+const serve=()=>base??=new Promise(done=>{const srv=require('http').createServer((q,r)=>{const u=path.posix.normalize(decodeURIComponent(new URL(q.url,'http://x').pathname));
+  const f=u==='/page.html'?path.join(dir,'page.html'):u.startsWith('/designs/')?path.join(__dirname,'..',u):null;
+  if(!f||!fs.existsSync(f)){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':f.endsWith('.json')?'application/json':'text/html'});fs.createReadStream(f).pipe(r)});
+  srv.listen(0,'127.0.0.1',()=>{srv.unref();done(`http://127.0.0.1:${srv.address().port}`)})});
+module.exports={chromium,section,fixture,PAGE,serve};
