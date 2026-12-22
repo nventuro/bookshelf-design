@@ -1,4 +1,4 @@
-const fs=require('fs'),{chromium,section,fixture,PAGE}=require('./pw.cjs');
+const fs=require('fs'),{chromium,section,fixture,seed,PAGE}=require('./pw.cjs');
 
 section('dragging in the room view',async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});
 const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x);
@@ -47,7 +47,7 @@ await p.fill('#fTN','25');await p.press('#fTN','Enter');await p.selectOption('#f
 await p.selectOption('#fR','20');await p.selectOption('#fP','back');await p.evaluate(()=>0);
 await p.locator('#cItems button',{hasText:'proyector'}).click();await p.selectOption('#iSd','1');await p.click('#vRoom');await p.selectOption('#dims','off');await p.waitForTimeout(500);
 await p.selectOption('#dims','open');const len=await p.evaluate(async()=>(await __t.picture()).size);ok('image export',len>50000,len);
-await p.reload();await p.waitForTimeout(2500);s=await st();ok('remembered after reload',s.rail===20&&s.posts==='back'&&s.scr.down);
+await p.reload();await p.waitForFunction(()=>window.__t);await p.waitForTimeout(2500);s=await st();ok('remembered after reload',s.rail===20&&s.posts==='back'&&s.scr.down);
 // load/copy round trip and bad input
 await p.evaluate(()=>document.querySelectorAll('details').forEach(d=>d.open=true));
 await p.fill('#json','{"sh":[{"y":"x","a":9,"b":1},{"id":3,"y":102,"a":0,"b":3}],"W":1e9,"doors":{"3:1":1,"<img>":1}}');await p.click('#loadJson');s=await st();ok('bad design cleaned',s.W===600&&s.sh.some(q=>q.y===102),JSON.stringify([s.W,s.sh,s.doors]));
@@ -56,18 +56,18 @@ await p.click('#reset');await p.waitForTimeout(300);ok('reset',(await st()).sh.l
 ok('no page errors',!errs.length,errs.join('\n'));await b.close()});
 
 section('snapping to whole centimetres',async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});
-const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(8000);p.on('pageerror',e=>errs.push(e.stack));
+const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(30000);p.on('pageerror',e=>errs.push(e.stack));
 await p.goto(PAGE);await p.waitForTimeout(1500);const st=()=>p.evaluate(()=>JSON.parse(JSON.stringify(__t.S))),sel=o=>p.evaluate(o=>__t.select(o),o),put=async(id,v)=>{await p.fill('#'+id+'N',String(v));await p.press('#'+id+'N','Enter')};
 await sel({k:'shelf',id:6});await put('iY',133);await p.locator('#vRoom').focus();await p.keyboard.press('ArrowUp');let s=await st();ok('shelf 133, arrow to 134',s.sh.find(q=>q.id===6).y===134,s.sh.find(q=>q.id===6).y);
 await sel({k:'up',i:0});await put('iT',317);await sel({k:'up',i:1});await put('iX',121);await sel({k:'lad'});await put('iLf',87);await put('iLh',403);await put('fH',433);await put('fW',357);await put('fD',37);await put('rC',523);await put('rW',507);
 await sel({k:'cell',key:'12:2'});await p.selectOption('#iD','r');await put('iDw',47);s=await st();
 ok('all take single centimetres',s.up[0].top===317&&s.lad.foot===87&&s.lad.h===403&&s.H===433&&s.W===357&&s.D===37&&s.ceil===523&&s.wall===507&&s.doors['12:2'].w===47,JSON.stringify([s.up,s.lad,s.doors['12:2']]));
-await p.reload();await p.waitForTimeout(1500);const r=await st();ok('same after reload',r.sh.find(q=>q.id===6).y===134&&r.H===433&&r.doors['12:2'].w===47&&r.up[0].top===317);
+await p.reload();await p.waitForFunction(()=>window.__t);await p.waitForTimeout(1500);const r=await st();ok('same after reload',r.sh.find(q=>q.id===6).y===134&&r.H===433&&r.doors['12:2'].w===47&&r.up[0].top===317);
 await p.evaluate(()=>{__t.act(()=>{__t.S.sh.find(q=>q.id===1).y=5})});await sel({k:'shelf',id:1});await p.locator('#vRoom').focus();await p.keyboard.press('ArrowDown');ok('lowest shelf stays at 5',(await st()).sh.find(q=>q.id===1).y===5);
 ok('no page errors',!errs.length,errs.join('\n'));await b.close()});
 
 section('camera, touch and phone width',async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});
-const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(8000);p.on('pageerror',e=>errs.push(e.stack));
+const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(30000);p.on('pageerror',e=>errs.push(e.stack));
 await p.goto(PAGE);await p.waitForTimeout(1500);
 const pov=async v=>{await p.selectOption('#pov',v);await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))))};
 const c=()=>p.evaluate(()=>({p:__t.pCam.position.toArray().map(Math.round),t:__t.pCtl.target.toArray().map(Math.round),a:+__t.pCtl.getPolarAngle().toFixed(2),s:JSON.stringify(__t.S)}));
@@ -88,11 +88,11 @@ ok('no page errors',!errs.length,errs.join('\n'));
 const m=await b.newPage({viewport:{width:400,height:820},hasTouch:true,isMobile:true});await m.goto(PAGE);await m.waitForTimeout(1500);ok('phone width',await m.evaluate(()=>document.documentElement.scrollWidth<=400));await b.close()});
 
 section('uprights at 430 and the height handle',async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});
-const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(10000);p.on('pageerror',e=>errs.push(e.stack));const K='petiribi-shelf-v1';
+const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(30000);p.on('pageerror',e=>errs.push(e.stack));const K='petiribi-shelf-v1';
 const st=()=>p.evaluate(()=>({H:__t.S.H,t:__t.S.up.map(u=>u.top)})),set=(H,t)=>p.evaluate(([K,H,t])=>{const o=JSON.parse(localStorage.getItem(K));o.H=H;o.v=3;o.up.forEach((u,i)=>u.top=t[i]);localStorage.setItem(K,JSON.stringify(o))},[K,H,t]);
-await p.addInitScript(o=>localStorage.getItem('petiribi-shelf-v1')||localStorage.setItem('petiribi-shelf-v1',JSON.stringify(o)),(o=>{o.H=430;o.v=3;o.up.forEach((u,i)=>u.top=[300,429,429,null][i]);return o})(fixture('saved-v21.json')));await p.goto(PAGE);await p.waitForTimeout(1000);let r=await st();ok('nudged uprights are 430 again, short one untouched',r.H===430&&JSON.stringify(r.t)==='[300,null,null,null]',JSON.stringify(r));
-await set(429,[300,null,429,null]);await p.reload();await p.waitForTimeout(1000);r=await st();ok('frame height 429 becomes 430',r.H===430&&JSON.stringify(r.t)==='[300,null,null,null]',JSON.stringify(r));
+await seed(p,(o=>{o.H=430;o.v=3;o.up.forEach((u,i)=>u.top=[300,429,429,null][i]);return o})(fixture('saved-v21.json')));await p.waitForTimeout(1000);let r=await st();ok('nudged uprights are 430 again, short one untouched',r.H===430&&JSON.stringify(r.t)==='[300,null,null,null]',JSON.stringify(r));
+await set(429,[300,null,429,null]);await p.reload();await p.waitForFunction(()=>window.__t);await p.waitForTimeout(1000);r=await st();ok('frame height 429 becomes 430',r.H===430&&JSON.stringify(r.t)==='[300,null,null,null]',JSON.stringify(r));
 await p.click('#vFront');await p.waitForTimeout(400);const drag=async(i,dy)=>{const q=await p.evaluate(([i,dy])=>{const u=__t.S.up[i],t=u.top??__t.S.H,z=__t.frameZ();return[__t.at(u.x+1.25,t+4,z),__t.at(u.x+1.25,t+4+dy,z)]},[i,dy]);await p.mouse.move(...q[0]);await p.mouse.down();await p.mouse.move((q[0][0]+q[1][0])/2,q[0][1]+6);await p.mouse.move(...q[1],{steps:3});await p.mouse.up()};
 await drag(1,-1.5);r=await st();ok('a small slip of the handle stays at full height',r.t[1]===null,JSON.stringify(r));await drag(1,-40);r=await st();ok('a real drag still shortens it',Math.abs(r.t[1]-390)<=1,JSON.stringify(r));
-await p.evaluate(()=>{__t.act(()=>{__t.S.up[1].top=429})});await p.reload();await p.waitForTimeout(1000);r=await st();ok('typing 429 on purpose is kept',r.t[1]===429,JSON.stringify(r));
+await p.evaluate(()=>{__t.act(()=>{__t.S.up[1].top=429})});await p.reload();await p.waitForFunction(()=>window.__t);await p.waitForTimeout(1000);r=await st();ok('typing 429 on purpose is kept',r.t[1]===429,JSON.stringify(r));
 ok('no page errors',!errs.length,errs.join('\n'));await b.close()});

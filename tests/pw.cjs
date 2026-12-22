@@ -23,4 +23,7 @@ const serve=()=>base??=new Promise(done=>{const srv=require('http').createServer
   const f=u==='/page.html'?path.join(dir,'page.html'):u.startsWith('/designs/')?path.join(__dirname,'..',u):null;
   if(!f||!fs.existsSync(f)){r.writeHead(404);r.end();return}r.writeHead(200,{'content-type':f.endsWith('.json')?'application/json':'text/html'});fs.createReadStream(f).pipe(r)});
   srv.listen(0,'127.0.0.1',()=>{srv.unref();done(`http://127.0.0.1:${srv.address().port}`)})});
-module.exports={chromium,section,fixture,PAGE,serve};
+// Puts a saved design in place, then loads the page with it. Done once, rather than with an init script, which runs again
+// on every reload and, if storage looks empty at that moment, writes the starting design back over the test's changes.
+const seed=async(p,o)=>{await p.goto(PAGE);await p.evaluate(o=>localStorage.setItem('petiribi-shelf-v1',JSON.stringify(o)),o);await p.reload();await p.waitForFunction(()=>window.__t)};
+module.exports={chromium,section,fixture,seed,PAGE,serve};

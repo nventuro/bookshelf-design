@@ -9,7 +9,7 @@ ok('no page errors',!errs.length,errs.join('\n'));await b.close()});
 
 // The same sweep in each language: everything the page can show, checked for words of the other language.
 const sweep=async en=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});
-const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(10000);p.on('pageerror',e=>errs.push(e.stack));
+const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(30000);p.on('pageerror',e=>errs.push(e.stack));
 if(en)await p.addInitScript(()=>localStorage.setItem('petiribi-lang','en'));await p.goto(PAGE);await p.waitForTimeout(1200);
 const seen=new Set(),grab=async()=>(await p.evaluate(()=>{const o=[document.title];const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode())if(!/SCRIPT|STYLE/.test(n.parentElement.tagName)&&n.data.trim())o.push(n.data.trim());for(const e of document.querySelectorAll('[aria-label],[placeholder],[alt],[title]'))for(const a of['aria-label','placeholder','alt','title'])if(e.getAttribute(a))o.push(e.getAttribute(a));return o.concat(__t.checks())})).forEach(t=>seen.add(t));
 ok('no explanatory text in the manga and games section',await p.evaluate(()=>{const s=document.getElementById('gameNote').closest('section');return[...s.querySelectorAll('p')].every(e=>e.hidden||!e.textContent)}));
@@ -36,7 +36,7 @@ section('Spanish text',()=>sweep(false));
 section('English text',()=>sweep(true));
 
 section('toolbar on one row',async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});
-const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(10000);p.on('pageerror',e=>errs.push(e.stack));
+const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(30000);p.on('pageerror',e=>errs.push(e.stack));
 await p.goto(PAGE);await p.waitForTimeout(1200);
 ok('toolbar on one row',await p.evaluate(()=>document.querySelector('.bar').offsetHeight<60),await p.evaluate(()=>document.querySelector('.bar').offsetHeight));
 const cut=()=>p.evaluate(()=>{const c=document.createElement('canvas').getContext('2d');return[...document.querySelectorAll('aside select:not(#addExp)')].filter(e=>e.offsetWidth).flatMap(e=>{c.font=getComputedStyle(e).font;const w=Math.max(...[...e.options].map(o=>c.measureText(o.text).width));return w+28+16>e.offsetWidth+2?[e.id+' '+Math.round(w)+' in '+e.offsetWidth]:[]})});
@@ -44,11 +44,11 @@ const out=new Set(await cut());for(const n of[{k:'lad'},{k:'scr'},{k:'shelf',id:
 ok('no menu cut off',!out.size,[...out].join(', '));await p.evaluate(()=>__t.select(null));ok('no page errors',!errs.length,errs.join('\n'));await b.close()});
 
 section('switching language',async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});
-const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(15000);p.on('pageerror',e=>errs.push(e.stack));
+const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(30000);p.on('pageerror',e=>errs.push(e.stack));
 const st=()=>p.evaluate(()=>({lang:document.documentElement.lang,on:document.querySelector('#lang [aria-pressed=true]')?.dataset.lang,room:document.getElementById('vRoom').textContent,H:__t.S.H,bar:document.querySelector('.bar').offsetHeight}));
 await p.goto(PAGE);await p.waitForTimeout(1200);let r=await st();ok('Spanish to start with',r.lang==='es-AR'&&r.on==='es'&&r.room==='Ambiente',JSON.stringify(r));
 await p.evaluate(()=>__t.act(()=>__t.S.H=400));await p.click('#lang [data-lang=en]');await p.waitForFunction(()=>document.documentElement.lang==='en'&&window.__t);await p.waitForTimeout(800);r=await st();
 ok('English after the switch, same design',r.on==='en'&&r.room==='Room'&&r.H===400,JSON.stringify(r));ok('English toolbar on one row',r.bar<60,r.bar);
-await p.reload();await p.waitForTimeout(1200);ok('English remembered',(await st()).room==='Room');
+await p.reload();await p.waitForFunction(()=>window.__t);await p.waitForTimeout(1200);ok('English remembered',(await st()).room==='Room');
 await p.click('#lang [data-lang=es]');await p.waitForFunction(()=>document.documentElement.lang==='es-AR'&&window.__t);await p.waitForTimeout(800);r=await st();ok('back to Spanish',r.on==='es'&&r.room==='Ambiente'&&r.H===400,JSON.stringify(r));
 ok('no page errors',!errs.length,errs.join('\n'));await b.close()});

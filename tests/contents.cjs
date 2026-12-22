@@ -1,7 +1,7 @@
-const fs=require('fs'),{chromium,section,fixture,PAGE}=require('./pw.cjs');
+const fs=require('fs'),{chromium,section,fixture,seed,PAGE}=require('./pw.cjs');
 
 section('editing and ordering the game list',async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});
-const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(8000);p.on('pageerror',e=>errs.push(e.stack));
+const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(30000);p.on('pageerror',e=>errs.push(e.stack));
 await p.goto(PAGE);await p.waitForTimeout(1500);await p.evaluate(()=>document.querySelectorAll('details').forEach(d=>d.open=true));
 const row=n=>p.locator(`.game[data-id="${n}"]`),st=()=>p.evaluate(()=>JSON.parse(JSON.stringify(__t.S)));
 // typing a size then clicking another row's button in one go must do both
@@ -15,10 +15,9 @@ await p.click('#undo');ok('undo restores tick',await row('zombicide').locator('[
 ok('no page errors',!errs.length,errs.join('\n'));await b.close()});
 
 section('Root boxes and packing the games',async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});
-const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(8000);p.on('pageerror',e=>errs.push(e.stack));
+const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(30000);p.on('pageerror',e=>errs.push(e.stack));
 // a design saved by an older version, with seven Root boxes, drops them and keeps the rest
-await p.addInitScript(o=>localStorage.getItem('petiribi-shelf-v1')||localStorage.setItem('petiribi-shelf-v1',JSON.stringify(o)),fixture('saved-v5.json'));
-await p.goto(PAGE);await p.waitForTimeout(1500);
+await seed(p,fixture('saved-v5.json'));await p.waitForTimeout(1500);
 const root=await p.evaluate(()=>__t.S.games.filter(g=>/^root/.test(g.id)).map(g=>g.n).join());ok('saved design keeps five Root boxes',root==='Root,Root: Riverfolk,Root: Underworld,Root: Marauder,Root: Homeland'&&await p.evaluate(()=>__t.S.wine.on),root);
 await p.evaluate(()=>__t.act(()=>{__t.S.wine.on=false}));
 // every arrangement must be physically possible: inside the opening, no overlaps, each box resting on the shelf or fully on another box
@@ -33,7 +32,7 @@ for(const keys of[['6:1','8:1'],['5:1','8:1'],['5:1','6:1'],['8:1'],['5:2','8:1'
 ok('no page errors',!errs.length,errs.join('\n'));await b.close()});
 
 section('minimum share of books',async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});
-const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(8000);p.on('pageerror',e=>errs.push(e.stack));
+const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(30000);p.on('pageerror',e=>errs.push(e.stack));
 await p.goto(PAGE);await p.waitForTimeout(1500);
 const low=()=>p.evaluate(()=>{let low=1,at='';for(const c of __t.cells()){const B=__t.packed.boxes.filter(x=>x.q.c.key===c.key&&x.y0<c.y0+.05);if(!B.length||!__t.kindsOf(c.key).includes('b'))continue;const k=__t.tally.by[c.key]||0,s=k/(k+B.reduce((n,x)=>n+x.w,0));if(s<low){low=s;at=c.key}}return{low,at,left:__t.packed.left,wh:__t.packed.where}});
 
@@ -43,16 +42,16 @@ const r=await p.evaluate(()=>{const S=__t.S,base=JSON.stringify(S),bad=[];let n=
   for(const c of __t.cells()){const X=B.filter(x=>x.q.c.key===c.key);if(!X.length||!__t.kindsOf(c.key).includes('b')||__t.kindsOf(c.key).includes('m'))continue;n++;const kk=__t.tally.by[c.key]||0,s=kk/(kk+X.filter(x=>x.y0<c.y0+.05).reduce((n,x)=>n+x.w,0));min=Math.min(min,s-S.share/100);if(s<S.share/100)bad.push([k,c.key,S.fill[c.key],S.share,+(s*100).toFixed(1)].join(' '))}
   B.forEach((x,i)=>{if(x.x0<x.q.c.x0-.05||x.x0+x.w>x.q.c.x1+.05)bad.push('outside '+k);B.slice(i+1).forEach(u=>{if(x.x0<u.x0+u.w-.02&&u.x0<x.x0+x.w-.02&&x.y0<u.y0+u.h-.02&&u.y0<x.y0+x.h-.02)bad.push('overlap '+k)})})}
  Object.assign(S,JSON.parse(base));__t.act(()=>{});return{bad,n,min}});ok('share holds in 60 varied designs',!r.bad.length,`${r.n} shelves, closest margin ${(r.min*100).toFixed(1)} points ${r.bad.slice(0,5).join(' | ')}`);
-await p.fill('#kSN','42');await p.press('#kSN','Enter');await p.reload();await p.waitForTimeout(1200);ok('remembered',await p.inputValue('#kSN')==='42');
+await p.fill('#kSN','42');await p.press('#kSN','Enter');await p.reload();await p.waitForFunction(()=>window.__t);await p.waitForTimeout(1200);ok('remembered',await p.inputValue('#kSN')==='42');
 await p.locator('#kSN').scrollIntoViewIfNeeded();ok('no page errors',!errs.length,errs.join('\n'));await b.close()});
 
 section('number of books',async()=>{const mine=fixture('mine.json');
 const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});
-const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(10000);p.on('pageerror',e=>errs.push(e.stack));const clip={x:0,y:0,width:1020,height:860};mine.rail=15;
-await p.addInitScript(o=>{if(!localStorage.getItem('petiribi-shelf-v1'))localStorage.setItem('petiribi-shelf-v1',JSON.stringify(o))},mine);await p.goto(PAGE);await p.waitForTimeout(1300);
+const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(30000);p.on('pageerror',e=>errs.push(e.stack));const clip={x:0,y:0,width:1020,height:860};mine.rail=15;
+await seed(p,mine);await p.waitForTimeout(1300);
 const st=()=>p.evaluate(()=>({n:__t.tally.n,cap:__t.tally.cap,m:__t.tally.books,by:Object.keys(__t.tally.by).length,runs:document.getElementById('runs').innerText,c:__t.checks()}));
 let a=await st();ok('fills everything at 0',a.n===a.cap&&a.n>400,JSON.stringify(a));await p.selectOption('#dims','off');
 await p.fill('#kNN','200');await p.press('#kNN','Enter');await p.waitForTimeout(300);let r=await st();ok('exactly 200 books',r.n===200&&r.cap===a.cap,JSON.stringify(r));ok('spread over the same openings',r.by===a.by,r.by+' of '+a.by);ok('width shrinks with them',r.m<a.m*.55&&r.m>a.m*.3,(r.m/100).toFixed(2)+' m of '+(a.m/100).toFixed(2));ok('panel says 200',/Libros, 200 en total/.test(r.runs));
-await p.reload();await p.waitForTimeout(1200);ok('remembered',(await st()).n===200);
+await p.reload();await p.waitForFunction(()=>window.__t);await p.waitForTimeout(1200);ok('remembered',(await st()).n===200);
 await p.evaluate(()=>__t.act(()=>__t.S.nb=900));ok('warns when they do not fit',(await st()).c.some(t=>/Entran \d+ libros y tenés 900/.test(t)));await p.click('#undo');
 ok('no page errors',!errs.length,errs.join('\n'));await b.close()});

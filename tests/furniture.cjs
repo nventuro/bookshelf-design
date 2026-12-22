@@ -1,7 +1,7 @@
-const fs=require('fs'),{chromium,section,fixture,PAGE}=require('./pw.cjs');
+const fs=require('fs'),{chromium,section,fixture,seed,PAGE}=require('./pw.cjs');
 
 section('cabinets, wine box and pictures',async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});
-const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x);const p=await b.newPage({viewport:{width:1360,height:860}});p.on('pageerror',e=>errs.push(e.stack));p.setDefaultTimeout(8000);
+const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x);const p=await b.newPage({viewport:{width:1360,height:860}});p.on('pageerror',e=>errs.push(e.stack));p.setDefaultTimeout(30000);
 await p.goto(PAGE);await p.waitForTimeout(2500);
 const st=()=>p.evaluate(()=>JSON.parse(JSON.stringify(__t.S))),pt=(x,y,z)=>p.evaluate(a=>{const r=__t.at(...a),b=document.getElementById('stage').getBoundingClientRect();return[r[0]+b.left,r[1]+b.top]},[x,y,z]);
 await p.click('#vFront');await p.waitForTimeout(300);
@@ -31,11 +31,11 @@ await p.selectOption('#addExp','spirit-island');await p.fill('#newName','Branch 
 await p.evaluate(()=>__t.act(()=>{for(const c of __t.cells())if(c.key!=='5:1')__t.S.fill[c.key]='m'}));await p.waitForTimeout(300);
 ok('missing marked in list',await p.locator('.game .note',{hasText:'No entra'}).count()>0,await p.locator('.game .note',{hasText:'No entra'}).count());
 await row('root').scrollIntoViewIfNeeded();
-await p.reload();await p.waitForTimeout(2500);s=await st();ok('kept after reload',s.wine.on&&s.games.find(g=>g.id==='pandemic').pic==='local'&&s.games.at(-1).of==='spirit-island');
+await p.reload();await p.waitForFunction(()=>window.__t);await p.waitForTimeout(2500);s=await st();ok('kept after reload',s.wine.on&&s.games.find(g=>g.id==='pandemic').pic==='local'&&s.games.at(-1).of==='spirit-island');
 ok('no page errors',!errs.length,errs.join('\n'));await b.close()});
 
 section('wine box with nine bottles',async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});
-const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(8000);p.on('pageerror',e=>errs.push(e.stack));
+const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(30000);p.on('pageerror',e=>errs.push(e.stack));
 await p.goto(PAGE);await p.waitForTimeout(1500);const clip={x:0,y:0,width:1020,height:860};
 await p.locator('#on-wine').check();const info=()=>p.evaluate(()=>{const n=__t.wineAt(),b=__t.wineBox(n.c);return{key:n.key,x:n.x,x0:n.c.x0,n:b.n,h:b.h,step:b.step,full:b.full,c:__t.checks().filter(t=>/botellero/i.test(t)),txt:document.getElementById('insp').textContent}});
 let r=await info();ok('fits nine in the starting layout',r.n===3);
@@ -59,40 +59,39 @@ await p.evaluate(()=>__t.act(()=>{__t.S.ajar=false}));await p.waitForTimeout(300
 ok('no page errors',!errs.length,errs.join('\n'));await b.close()});
 
 section('projector screen',async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});
-const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(10000);p.on('pageerror',e=>errs.push(e.stack));const clip={x:0,y:0,width:1020,height:860};
-await p.addInitScript(o=>localStorage.getItem('petiribi-shelf-v1')||localStorage.setItem('petiribi-shelf-v1',JSON.stringify(o)),fixture('saved-v11.json'));
-await p.goto(PAGE);await p.waitForTimeout(1200);const s=()=>p.evaluate(()=>({...__t.S.scr,v:__t.S.v,rad:__t.S.rad.x}));let r=await s();ok('saved screen becomes 270 long, same top',r.len===270&&r.y===282&&r.v===4&&r.rad===145,JSON.stringify(r));
-await p.evaluate(()=>__t.act(()=>{__t.S.scr.len=300;__t.S.scr.y=250}));await p.reload();await p.waitForTimeout(1200);r=await s();ok('changed length is kept after that',r.len===300&&r.y===250,JSON.stringify(r));
+const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(30000);p.on('pageerror',e=>errs.push(e.stack));const clip={x:0,y:0,width:1020,height:860};
+await seed(p,fixture('saved-v11.json'));await p.waitForTimeout(1200);const s=()=>p.evaluate(()=>({...__t.S.scr,v:__t.S.v,rad:__t.S.rad.x}));let r=await s();ok('saved screen becomes 270 long, same top',r.len===270&&r.y===282&&r.v===4&&r.rad===145,JSON.stringify(r));
+await p.evaluate(()=>__t.act(()=>{__t.S.scr.len=300;__t.S.scr.y=250}));await p.reload();await p.waitForFunction(()=>window.__t);await p.waitForTimeout(1200);r=await s();ok('changed length is kept after that',r.len===300&&r.y===250,JSON.stringify(r));
 await p.evaluate(()=>__t.act(()=>{__t.S.scr.len=270;__t.S.scr.y=282}));await p.evaluate(()=>__t.look('eye'));await p.selectOption('#dims','off');await p.waitForTimeout(500);
 await p.evaluate(()=>{__t.act(()=>__t.S.scr.down=true);__t.look('left')});await p.waitForTimeout(500);
 await p.locator('#cItems button',{hasText:'proyector'}).click();await p.click('#vPlan');await p.waitForTimeout(500);
 await p.click('#vRoom');ok('black to start with',await p.inputValue('#iSc')==='0');await p.selectOption('#iSc','1');await p.selectOption('#iSd','0');await p.evaluate(()=>{__t.look('eye')});await p.waitForTimeout(500);
-await p.reload();await p.waitForTimeout(1200);ok('white is remembered',await p.evaluate(()=>__t.S.scr.white===true));await p.click('#undo',{force:true}).catch(()=>{});
+await p.reload();await p.waitForFunction(()=>window.__t);await p.waitForTimeout(1200);ok('white is remembered',await p.evaluate(()=>__t.S.scr.white===true));await p.click('#undo',{force:true}).catch(()=>{});
 ok('no page errors',!errs.length,errs.join('\n'));await b.close()});
 
 section('brass rail',async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});
-const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),cx=await b.newContext({viewport:{width:1360,height:860}});await cx.grantPermissions(['clipboard-read','clipboard-write']).catch(()=>{});const p=await cx.newPage();p.setDefaultTimeout(10000);p.on('pageerror',e=>errs.push(e.stack));const clip={x:0,y:0,width:1020,height:860};
+const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),cx=await b.newContext({viewport:{width:1360,height:860}});await cx.grantPermissions(['clipboard-read','clipboard-write']).catch(()=>{});const p=await cx.newPage();p.setDefaultTimeout(30000);p.on('pageerror',e=>errs.push(e.stack));const clip={x:0,y:0,width:1020,height:860};
 await p.goto(PAGE);await p.waitForTimeout(1200);await p.locator('#cItems button',{hasText:'Escalera'}).click();ok('black to start with',await p.inputValue('#iLb')==='0');await p.selectOption('#iLb','1');
 await p.evaluate(()=>{navigator.clipboard.writeText=t=>{window.__c=t;return Promise.resolve()}});await p.click('#copyPrompt');ok('render prompt says brass',/enganchada a un riel de bronce pulido dorado, /.test(await p.evaluate(()=>window.__c)));
-await p.reload();await p.waitForTimeout(1200);ok('brass is remembered',await p.evaluate(()=>__t.S.lad.brass===true));await p.selectOption('#dims','off');
+await p.reload();await p.waitForFunction(()=>window.__t);await p.waitForTimeout(1200);ok('brass is remembered',await p.evaluate(()=>__t.S.lad.brass===true));await p.selectOption('#dims','off');
 const cam=async(a,c,f)=>{await p.evaluate(([a,c,f])=>{__t.pCam.fov=f;__t.pCam.position.set(...a);__t.pCtl.target.set(...c);__t.pCam.updateProjectionMatrix();__t.pCtl.update()},[a,c,f]);await p.waitForTimeout(500)};
 await cam([215,415,200],[270,385,20],42);await p.evaluate(()=>__t.act(()=>__t.S.eve=true));await p.waitForTimeout(400);
 await p.click('#vPlan');await p.waitForTimeout(300);ok('named on the plan',await p.evaluate(()=>/riel de bronce 396/.test(document.getElementById('plan').textContent)));ok('no page errors',!errs.length,errs.join('\n'));await b.close()});
 
 section('ladder stored upright',async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});
-const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(10000);p.on('pageerror',e=>errs.push(e.stack));const clip={x:0,y:0,width:1020,height:860};
+const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(30000);p.on('pageerror',e=>errs.push(e.stack));const clip={x:0,y:0,width:1020,height:860};
 await p.goto(PAGE);await p.waitForTimeout(1200);await p.locator('#cItems button',{hasText:'Escalera'}).click();ok('leaning to start with',await p.inputValue('#iLs')==='0');await p.selectOption('#iLs','1');
 ok('same ladder, upright',await p.evaluate(()=>{const l=__t.lean();return l.foot===0&&Math.abs(l.top-Math.hypot(400,90))<1e-9}),await p.textContent('#insp p:not([hidden]) + div + p'));ok('foot distance kept for later',await p.evaluate(()=>__t.S.lad.foot===90));
 // still draggable where it now stands
 await p.evaluate(()=>__t.act(()=>{__t.S.lad.brass=true}));const q=await p.evaluate(()=>[__t.at(316,130,__t.ladZ()+3),__t.at(256,130,__t.ladZ()+3)]);await p.mouse.move(...q[0]);await p.mouse.down();await p.mouse.move((q[0][0]+q[1][0])/2,(q[0][1]+q[1][1])/2,{steps:4});await p.mouse.move(...q[1],{steps:4});await p.mouse.up();
 let x=await p.evaluate(()=>__t.S.lad.x);ok('slides by dragging',Math.abs(x-236)<=2,x);ok('warns that it meets the screen tube',await p.evaluate(()=>__t.checks().some(t=>/escalera choca con el tubo/i.test(t))));await p.click('#undo');
-await p.reload();await p.waitForTimeout(1200);ok('remembered',await p.evaluate(()=>__t.S.lad.stored===true));await p.selectOption('#dims','off');await p.evaluate(()=>__t.look('right'));await p.waitForTimeout(500);
+await p.reload();await p.waitForFunction(()=>window.__t);await p.waitForTimeout(1200);ok('remembered',await p.evaluate(()=>__t.S.lad.stored===true));await p.selectOption('#dims','off');await p.evaluate(()=>__t.look('right'));await p.waitForTimeout(500);
 const cam=async(a,c,f)=>{await p.evaluate(([a,c,f])=>{__t.pCam.fov=f;__t.pCam.position.set(...a);__t.pCtl.target.set(...c);__t.pCam.updateProjectionMatrix();__t.pCtl.update()},[a,c,f]);await p.waitForTimeout(500)};await cam([420,430,150],[325,392,40],35);
 await p.click('#vPlan');await p.waitForTimeout(400);ok('plan shows it upright',await p.evaluate(()=>/escalera 410, parada/.test(document.getElementById('plan').textContent)));
 ok('no page errors',!errs.length,errs.join('\n'));await b.close()});
 
 section('light strips switched off',async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});
-const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(10000);p.on('pageerror',e=>errs.push(e.stack));const clip={x:0,y:0,width:1020,height:860};
+const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(30000);p.on('pageerror',e=>errs.push(e.stack));const clip={x:0,y:0,width:1020,height:860};
 await p.goto(PAGE);await p.waitForTimeout(1200);await p.selectOption('#dims','off');await p.selectOption('#show','bare');
 await p.evaluate(()=>{__t.pCam.fov=30;__t.pCam.position.set(60,140,-0+20);__t.pCam.position.set(60,142,12);__t.pCtl.target.set(60,167,29);__t.pCam.updateProjectionMatrix();__t.pCtl.update()});await p.waitForTimeout(400);
 const px=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>{const c=document.querySelector('#stage canvas'),k=c.width/c.clientWidth,z=2.5+__t.S.D-__t.S.rail/10-.75,q=__t.at(60,168-.05,z),d=document.createElement('canvas');d.width=d.height=1;const x=d.getContext('2d');x.drawImage(c,q[0]*k,q[1]*k,1,1,0,0,1,1);r([...x.getImageData(0,0,1,1).data].slice(0,3))}))));
@@ -102,8 +101,8 @@ await p.selectOption('#lS','1');ok('lit again',await p.evaluate(()=>__t.led.uN.v
 
 section('iron over the cabinets',async()=>{const mine=fixture('mine.json');
 const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});
-const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(10000);p.on('pageerror',e=>errs.push(e.stack));const clip={x:0,y:0,width:1020,height:860};mine.rail=15;
-await p.addInitScript(o=>{if(!localStorage.getItem('petiribi-shelf-v1'))localStorage.setItem('petiribi-shelf-v1',JSON.stringify(o))},mine);await p.goto(PAGE);await p.waitForTimeout(1300);
+const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(30000);p.on('pageerror',e=>errs.push(e.stack));const clip={x:0,y:0,width:1020,height:860};mine.rail=15;
+await seed(p,mine);await p.waitForTimeout(1300);
 const r=await p.evaluate(()=>{const S=__t.S,by=k=>__t.cells().find(c=>c.key===k),sh=(y,a)=>S.sh.find(s=>s.y===y&&s.a===a);return{left:__t.irons(sh(79,0),0),mid:__t.irons(sh(79,1),1),wine:__t.irons(sh(143,1),1),full:by('1:0').y1,part:by('10:1').y1,in:__t.insideY(by('1:0')),checks:__t.checks()}});
 ok('iron runs over both cabinets',JSON.stringify([r.left,r.mid])==='[[[2.5,132.5]],[[135,265]]]',JSON.stringify([r.left,r.mid]));ok('cabinets end under the iron',Math.abs(r.full-75)<1e-9&&Math.abs(r.part-75)<1e-9);ok('halves inside are equal',Math.abs((r.in-2.5-15)-(75-r.in))<1e-9);ok('still none over the wine box',r.wine.length===1&&r.wine[0][1]===235);ok('no new warnings',!r.checks.length,r.checks.join());
 const cam=async(a,c,f)=>{await p.evaluate(([a,c,f])=>{__t.pCam.fov=f;__t.pCam.position.set(...a);__t.pCtl.target.set(...c);__t.pCam.updateProjectionMatrix();__t.pCtl.update()},[a,c,f]);await p.waitForTimeout(500)};

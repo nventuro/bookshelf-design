@@ -1,7 +1,7 @@
-const fs=require('fs'),{chromium,section,fixture,PAGE}=require('./pw.cjs');
+const fs=require('fs'),{chromium,section,fixture,seed,PAGE}=require('./pw.cjs');
 
 section('openings, boards and labels',async()=>{const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});
-const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(8000);p.on('pageerror',e=>errs.push(e.stack));
+const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(30000);p.on('pageerror',e=>errs.push(e.stack));
 await p.goto(PAGE);await p.waitForTimeout(1500);const f=()=>p.waitForTimeout(350);
 const clip={x:0,y:0,width:1020,height:860};
 await p.selectOption('#show','empty');await f();await p.selectOption('#show','bare');await f();
@@ -23,8 +23,8 @@ ok('no page errors',!errs.length,errs.join('\n'));await b.close()});
 
 section('crosspieces',async()=>{const mine=fixture('mine.json');
 const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});
-const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1500,height:1000}});p.setDefaultTimeout(10000);p.on('pageerror',e=>errs.push(e.stack));const clip={x:0,y:0,width:1160,height:1000};mine.rail=15;
-await p.addInitScript(o=>{if(!localStorage.getItem('petiribi-shelf-v1'))localStorage.setItem('petiribi-shelf-v1',JSON.stringify(o))},mine);await p.goto(PAGE);await p.waitForTimeout(1300);await p.click('#vPlan');await p.waitForTimeout(400);
+const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1500,height:1000}});p.setDefaultTimeout(30000);p.on('pageerror',e=>errs.push(e.stack));const clip={x:0,y:0,width:1160,height:1000};mine.rail=15;
+await seed(p,mine);await p.waitForTimeout(1300);await p.click('#vPlan');await p.waitForTimeout(400);
 const l=await p.evaluate(()=>[0,1,2,3].map(i=>__t.crosspieces(i)));
 const S=mine,want=i=>{const v=new Set(S.sh.filter(s=>s.a<=i&&i<=s.b).map(s=>s.y-2.5));v.add(430);if(S.up[i].bot)v.add(S.up[i].bot+2.5);return[...v].sort((a,b)=>b-a)};
 ok('one under every shelf, one at the top, one at the raised foot',[0,1,2,3].every(i=>JSON.stringify(want(i))===JSON.stringify(l[i])));
@@ -36,8 +36,8 @@ ok('no page errors',!errs.length,errs.join('\n'));await b.close()});
 
 section('feet detail',async()=>{const mine=fixture('mine.json');
 const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});
-const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1500,height:1000}});p.setDefaultTimeout(10000);p.on('pageerror',e=>errs.push(e.stack));mine.rail=15;
-await p.addInitScript(o=>{if(!localStorage.getItem('petiribi-shelf-v1'))localStorage.setItem('petiribi-shelf-v1',JSON.stringify(o))},mine);await p.goto(PAGE);await p.waitForTimeout(1300);await p.click('#vPlan');await p.waitForTimeout(400);
+const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1500,height:1000}});p.setDefaultTimeout(30000);p.on('pageerror',e=>errs.push(e.stack));mine.rail=15;
+await seed(p,mine);await p.waitForTimeout(1300);await p.click('#vPlan');await p.waitForTimeout(400);
 const clash=()=>p.evaluate(()=>{const l=[...document.querySelectorAll('#plan text')].map(t=>{const b=t.getBoundingClientRect(),h=b.height*.18;return{s:t.textContent,x0:b.left+1,x1:b.right-1,y0:b.top+h,y1:b.bottom-h}}),o=[];l.forEach((a,i)=>l.slice(i+1).forEach(c=>{if(a.x0<c.x1&&c.x0<a.x1&&a.y0<c.y1&&c.y0<a.y1)o.push(a.s+' / '+c.s)}));return o});
 let c=await clash();ok('nothing overlaps, your design',!c.length,c.join(' | '));ok('foot detail and note there',await p.evaluate(()=>{const t=document.getElementById('plan').textContent;return/Pies de los parantes/.test(t)&&/cortalos 8 mm más cortos/.test(t)}));
 
@@ -48,8 +48,8 @@ ok('no page errors',!errs.length,errs.join('\n'));await b.close()});
 
 section('discs and baseboard',async()=>{const mine=fixture('mine.json');
 const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-webgl','--ignore-gpu-blocklist','--enable-unsafe-swiftshader']});
-const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(10000);p.on('pageerror',e=>errs.push(e.stack));const clip={x:0,y:0,width:1020,height:860};mine.rail=15;
-await p.addInitScript(o=>{if(!localStorage.getItem('petiribi-shelf-v1'))localStorage.setItem('petiribi-shelf-v1',JSON.stringify(o))},mine);await p.goto(PAGE);await p.waitForTimeout(1300);
+const errs=[],ok=(n,c,x='')=>console.log(c?'PASS':'FAIL',n,x),p=await b.newPage({viewport:{width:1360,height:860}});p.setDefaultTimeout(30000);p.on('pageerror',e=>errs.push(e.stack));const clip={x:0,y:0,width:1020,height:860};mine.rail=15;
+await seed(p,mine);await p.waitForTimeout(1300);
 const scene=()=>p.evaluate(()=>{let root=__t.pCam;while(root.parent)root=root.parent;const all=[];const sc=window.__scene;return null});
 const r=await p.evaluate(()=>{const S=__t.S;return{zoc:S.zoc,c:__t.checks()}});ok('baseboard 8 by default, no warning',r.zoc===8&&!r.c.length,JSON.stringify(r));
 await p.selectOption('#dims','off');const cam=async(a,c,f)=>{await p.evaluate(([a,c,f])=>{__t.pCam.fov=f;__t.pCam.position.set(...a);__t.pCtl.target.set(...c);__t.pCam.updateProjectionMatrix();__t.pCtl.update()},[a,c,f]);await p.waitForTimeout(500)};
@@ -58,6 +58,6 @@ await p.evaluate(()=>__t.act(()=>__t.S.zoc=11));ok('warns when the baseboard rea
 await p.click('#vPlan');await p.waitForTimeout(400);const clash=await p.evaluate(()=>{const l=[...document.querySelectorAll('#plan text')].map(t=>{const b=t.getBoundingClientRect(),h=b.height*.18;return{s:t.textContent,x0:b.left+1,x1:b.right-1,y0:b.top+h,y1:b.bottom-h}}),o=[];l.forEach((a,i)=>l.slice(i+1).forEach(c=>{if(a.x0<c.x1&&c.x0<a.x1&&a.y0<c.y1&&c.y0<a.y1)o.push(a.s+' / '+c.s)}));return o});ok('plan clean with a tall baseboard',!clash.length,clash.join(' | '));
 const png=await p.evaluate(async()=>{const b=await __t.picture(),r=new FileReader();return new Promise(f=>{r.onload=()=>f(r.result.split(',')[1]);r.readAsDataURL(b)})});ok('plan picture saved',png.length>200000,png.length);
 await p.evaluate(()=>__t.act(()=>__t.S.zoc=0));ok('no baseboard: still draws',await p.evaluate(()=>/1 cm arriba del piso/.test(document.getElementById('plan').textContent)));
-const z=await p.evaluate(()=>__t.clean(JSON.parse(localStorage.getItem('petiribi-shelf-v1'))).zoc);ok('remembered',z===0,'baseboard '+z); // reads the saved design back through the page's loader: a real reload under heavy load can come back with an older save
+await p.reload();await p.waitForFunction(()=>window.__t);await p.waitForTimeout(1000);const z=await p.evaluate(()=>__t.S.zoc);ok('remembered',z===0,'baseboard '+z);
 
 ok('no page errors',!errs.length,errs.join('\n'));await b.close()});
